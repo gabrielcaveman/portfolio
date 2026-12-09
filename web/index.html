@@ -20,7 +20,7 @@
         <button class="nav-item" data-page="team"><span class="nav-icon">♙</span> Equipe e custos</button>
 <div class="nav-label nav-label-gap">SUPORTE INTERNO</div><button class="nav-item" data-page="support"><span class="nav-icon">⌁</span> TI e chamados <span class="nav-tag">LOCAL</span></button>
       </nav>
-      <div class="sidebar-bottom"><div class="local-card"><span class="local-shield">⌂</span><div><strong>Dados neste computador</strong><span>Sem nuvem · SQLite local</span></div></div><div class="sidebar-foot">OFICINA ATLAS <span>·</span> SIMULAÇÃO 2026</div></div>
+      <div class="sidebar-bottom"><div class="local-card"><span class="local-shield">⌂</span><div><strong>Dados fictícios</strong><span>Simulação · sem dados reais</span></div></div><div class="sidebar-foot">OFICINA ATLAS <span>·</span> SIMULAÇÃO 2026</div></div>
     </aside>
 
     <main class="main-area">
@@ -41,7 +41,7 @@
         </div>
         <div class="content-grid lower-row">
           <article class="panel benchmark-panel"><div class="panel-head"><div><h2>Preço vs. referência de mercado</h2><p>Cozinha linear de 4 m · padrão intermediário</p></div><span class="source-chip">BRASIL · 2026</span></div><div class="benchmark-summary"><div><span>ESTIMATIVA DO MODELO</span><strong id="benchmark-estimate">—</strong></div><div><span>FAIXA DE REFERÊNCIA</span><strong>R$ 10 mil — R$ 16 mil</strong></div></div><div class="range"><div class="range-track"><div class="range-fill"></div><span class="range-marker" id="range-marker"></span></div><div class="range-labels"><span>R$ 10 mil</span><span>R$ 12,5 mil · ref.</span><span>R$ 16 mil</span></div></div><div class="benchmark-disclaimer">Faixa pública estimativa, instalada. Não inclui pedra, eletrodomésticos ou obra. <a href="https://vanthos.com.br/quanto-custa-moveis-planejados" target="_blank" rel="noreferrer">Ver referência ↗</a></div></article>
-          <article class="panel uptime-panel"><div class="panel-head"><div><h2>Serviço local</h2><p>Saúde técnica do painel</p></div><span class="status-live" id="service-state"><i></i> checando</span></div><div class="uptime-big"><span id="service-uptime">—</span><small>tempo ativo desde a inicialização</small></div><div class="health-line"><span>API local</span><strong id="api-status">Verificando…</strong></div><div class="health-line"><span>Banco de dados</span><strong>SQLite neste computador</strong></div><div class="health-foot">O aviso DOWN aparece nesta página enquanto ela estiver aberta.</div></article>
+          <article class="panel uptime-panel"><div class="panel-head"><div><h2>Serviço do painel</h2><p>Saúde técnica do painel</p></div><span class="status-live" id="service-state"><i></i> checando</span></div><div class="uptime-big"><span id="service-uptime">—</span><small>tempo ativo desde a inicialização</small></div><div class="health-line"><span>API</span><strong id="api-status">Verificando…</strong></div><div class="health-line"><span>Banco de dados</span><strong>D1 na Cloudflare</strong></div><div class="health-foot">O aviso DOWN aparece nesta página enquanto ela estiver aberta.</div></article>
         </div>
         <div class="panel recent-panel"><div class="panel-head"><div><h2>Pedidos que precisam de atenção</h2><p>Tempo desde a última movimentação no galpão</p></div><button class="text-btn" data-goto="orders">Ver todas <span>→</span></button></div><div class="table-scroll"><table><thead><tr><th>ENCOMENDA</th><th>CLIENTE (SIMULADO)</th><th>ETAPA</th><th>LOCALIZAÇÃO ATUAL</th><th>PARADO HÁ</th><th>ENTREGA</th></tr></thead><tbody id="recent-orders"></tbody></table></div></div>
         <footer class="page-footer"><span>OFICINA ATLAS <b>·</b> PAINEL DE DEMONSTRAÇÃO</span><span>Preços de referência consultados em nov/2026</span></footer>
@@ -76,7 +76,7 @@
       </section>
 
 <section class="page" id="page-support">
-<div class="page-heading"><div><div class="eyebrow"><span></span> SUPORTE INTERNO</div><h1>TI e chamados</h1><p>Produção e Administrativo podem registrar solicitações de manutenção e TI.</p></div><a class="btn-primary support-admin-link" href="http://localhost:8767/" target="_blank" rel="noopener">Abrir controle de TI ↗</a></div>
+<div class="page-heading"><div><div class="eyebrow"><span></span> SUPORTE INTERNO</div><h1>TI e chamados</h1><p>Produção e Administrativo podem registrar solicitações de manutenção e TI.</p></div><a class="btn-primary support-admin-link" href="/ti/" target="_blank" rel="noopener">Abrir controle de TI ↗</a></div>
 <div class="support-layout"><article class="panel support-form-panel"><div class="panel-head"><div><h2>Abrir chamado</h2><p>Descreva o problema e informe onde ocorre.</p></div></div>
 <form id="ticket-form" class="ticket-form">
 <label>Setor solicitante<select id="ticket-department" required><option>Produção</option><option>Administrativo</option></select></label>

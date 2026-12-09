@@ -5,10 +5,23 @@ import sys
 
 BLOCKED_SUFFIXES={".sqlite",".sqlite3",".db",".xlsx",".xls",".xlsm",".ods",".csv",".json",".jsonl",".log",".sql",".bak",".backup",".pem",".key",".crt",".p12",".pfx",".env"}
 BLOCKED_PARTS=("/local/","/exports/","/backups/","/secrets/","/ordens de serviço/")
+BLOCKED_NAMES={".dev.vars","dev.vars"}
+# Source and schema only. Runtime dumps, exports, and credentials stay blocked.
+ALLOW_EXACT={"package.json","package-lock.json","tsconfig.json",".dev.vars.example"}
+ALLOW_PREFIXES=("migrations/",)
+
+def allowed(path):
+    normalized=path.replace("\\","/").lower()
+    if normalized in ALLOW_EXACT: return True
+    return normalized.startswith(ALLOW_PREFIXES) and normalized.endswith(".sql") and "/../" not in "/"+normalized
 
 def blocked(path):
-    normalized="/"+path.replace("\\","/").lower()
-    return any(normalized.endswith(s) for s in BLOCKED_SUFFIXES) or any(part in normalized for part in BLOCKED_PARTS)
+    normalized=path.replace("\\","/").lower()
+    name=normalized.rsplit("/",1)[-1]
+    if name in BLOCKED_NAMES or normalized.endswith("/.dev.vars"): return True
+    if allowed(normalized): return False
+    rooted="/"+normalized
+    return any(rooted.endswith(s) for s in BLOCKED_SUFFIXES) or any(part in rooted for part in BLOCKED_PARTS)
 
 def main():
     mode=sys.argv[1] if len(sys.argv)>1 else "staged"

@@ -1,0 +1,28 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Cross-Origin-Resource-Policy: same-origin
+
+/styles.css
+  Cache-Control: public, max-age=3600
+
+/app.js
+  Cache-Control: public, max-age=3600
+
+/warehouse3d.js
+  Cache-Control: public, max-age=3600
+
+/index.html
+  Cache-Control: no-store
+
+/ti.html
+  Cache-Control: private, no-store
+
+/ti.js
+  Cache-Control: private, no-store
+
+/ti.css
+  Cache-Control: private, no-store
