@@ -36,7 +36,7 @@ npm test
 - Serve `web/` como static assets e reimplementa as rotas de `server.py` e `ti_admin.py`.
 - O console de TI está em `/ti` e em `/ti/api/*`. Além do PIN da aplicação, cada pedido precisa de um JWT válido no header `Cf-Access-Jwt-Assertion`, conferido com as chaves públicas do time (`ACCESS_TEAM_DOMAIN` + `ACCESS_AUD`).
 - O PIN não está no código. `TI_PIN_HASH` é um segredo do Worker (`salt:hash` de PBKDF2-SHA256, 20.000 iterações). A comparação usa `crypto.subtle.timingSafeEqual`. Senhas de contas demonstrativas também são hashes; a senha temporária só aparece uma vez na resposta de quem já está autenticado.
-- Há limite de taxa em todo pedido que passa pelo Worker (painel, API e console), mais apertado em login, chamados e rotas administrativas. O mecanismo é o [Workers Rate Limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/): entra no plano gratuito, não exige KV nem WAF pago, e o período só pode ser 10 ou 60 segundos. A cota estourou devolve **429** com `Retry-After`.
+- Há limite de taxa no painel, na API e no console: 120/min no geral, 5/min no PIN, 10/min ao abrir chamado, 20/min nas rotas administrativas. O contador é um Durable Object com SQLite, um objeto por IP. Estourou a cota, a resposta é **429** com `Retry-After`. Se o objeto não responder, a resposta é **503**. `GET /api/health` não entra nesse contador.
 
 ## Comportamento que mudou
 
@@ -47,7 +47,7 @@ npm test
 | QR em PNG (`qrcode` + Pillow) | SVG (`/api/qr/...`). As etiquetas continuam imprimíveis. |
 | Excel via openpyxl | Planilha `.xlsx` gerada no Worker (mesmas abas e colunas, cabeçalho verde, faixa clara, filtro e painel congelado). |
 | Uptime do processo Python | Uptime do isolate do Worker. Isolates nascem e morrem; o número não é um processo único 24/7. |
-| 5 falhas de PIN em 5 minutos, só na memória daquela máquina | 5 tentativas de login por minuto por IP, no binding de rate limit (a janela máxima do binding é 60 s). Toda tentativa conta, não só o erro. O limite é aproximado e vale por localização da Cloudflare. |
+| 5 falhas de PIN em 5 minutos, só na memória daquela máquina | 5 tentativas de login por minuto por IP, janela fixa de 60 s, contadas num Durable Object. Toda tentativa conta, não só o erro. |
 | Contas de demonstração com senha aleatória descartada na primeira execução | O seed faz o mesmo: grava só o hash e esquece a senha. Quem administra redefine a senha no console. |
 | `GET /api/tickets` do processo de TI sempre devolvia 200 linhas (o ramo de 500 linhas era código morto) | O painel continua com 200. O console autenticado em `/ti/api/tickets` devolve até 500. |
 
@@ -55,14 +55,14 @@ O aviso DOWN continua só na página já aberta. Não há push nem alerta extern
 
 ## Plano gratuito
 
-Conferido na documentação da Cloudflare (Workers limits, Workers pricing, D1 pricing, Rate Limiting binding):
+Conferido na documentação da Cloudflare (Workers limits, Workers pricing, D1 pricing, Durable Objects pricing):
 
 - **Workers:** 100.000 pedidos/dia e 10 ms de CPU por invocação. CSS e JS estáticos não passam pelo Worker e não entram nessa cota. HTML, `/api/*`, `/lp/*` e `/ti` passam.
-- O painel consulta `/api/health` a cada 2,5 s. Um navegador aberto o dia inteiro faz cerca de 35.000 pedidos/dia. Dois ou três navegadores sempre abertos chegam perto de 100.000.
+- O painel consulta `/api/health` a cada 15 s. Um navegador aberto o dia inteiro faz cerca de 5.800 pedidos/dia. Essa rota não chama o Durable Object: o binding antigo de rate limit não bloqueava em produção, e contar cada poll gastaria dezenas de milhares de pedidos e escritas do objeto por tela.
 - **CPU:** 240.000 iterações de PBKDF2, como no Python, estouram os 10 ms. O Worker usa 20.000. Login e criação de conta cabem; se a Cloudflare cortar a CPU, o pedido falha em vez de enfraquecer a comparação.
 - **D1:** 5 milhões de linhas lidas/dia, 100.000 linhas escritas/dia, 5 GB de armazenamento na conta e 10 bancos. O seed e o uso de uma oficina de demonstração ficam muito abaixo disso. Desde 1º de setembro de 2026 a cota diária é aplicada de fato.
-- **Subrequests no plano free:** 50 externas e 1.000 para serviços Cloudflare por invocação. O painel faz um lote D1; o Access busca as chaves do time (e o `jose` as guarda em memória).
-- O rate limit do binding é **aproximado e por data center**. Não substitui um limite rígido global.
+- **Durable Objects (SQLite):** no plano free só existe o backend SQLite. Cada IP tem um objeto. A cota de compute é 100.000 pedidos/dia; leituras e escritas SQL seguem os mesmos números do D1 (5 milhões / 100 mil por dia). O objeto só é chamado nas rotas limitadas, uma vez por pedido, e apaga a janela anterior no máximo uma vez por minuto.
+- **Subrequests no plano free:** 50 externas e 1.000 para serviços Cloudflare por invocação. O painel faz um lote D1; o Access busca as chaves do time (e o `jose` as guarda em memória). O limite de taxa é mais uma chamada, para o Durable Object.
 
 ## Git e privacidade
 

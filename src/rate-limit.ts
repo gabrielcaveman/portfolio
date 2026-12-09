@@ -1,6 +1,5 @@
 import { clientAddress, json } from "./http";
-
-type LimitKind = "general" | "login" | "admin" | "tickets";
+import { type LimitDecision, type LimitKind } from "./rate-gate";
 
 const MESSAGES: Record<LimitKind, string> = {
   general: "Muitas solicitações. Aguarde um minuto.",
@@ -9,14 +8,8 @@ const MESSAGES: Record<LimitKind, string> = {
   tickets: "Muitos chamados em pouco tempo. Aguarde um minuto.",
 };
 
-function limiterFor(env: Env, kind: LimitKind): RateLimit {
-  if (kind === "login") return env.RATE_LIMIT_LOGIN;
-  if (kind === "admin") return env.RATE_LIMIT_ADMIN;
-  if (kind === "tickets") return env.RATE_LIMIT_TICKETS;
-  return env.RATE_LIMIT_GENERAL;
-}
-
-function kindsFor(pathname: string, method: string): LimitKind[] {
+export function kindsFor(pathname: string, method: string): LimitKind[] {
+  if (method === "GET" && pathname === "/api/health") return [];
   const kinds: LimitKind[] = [];
   if (pathname === "/ti/api/login" && method === "POST") kinds.push("login");
   if (pathname === "/api/tickets" && method === "POST") kinds.push("tickets");
@@ -25,25 +18,24 @@ function kindsFor(pathname: string, method: string): LimitKind[] {
   return kinds;
 }
 
-async function hit(env: Env, kind: LimitKind, key: string): Promise<Response | null> {
-  let success = false;
+type Gate = {
+  getByName(name: string): {
+    check(kinds: LimitKind[]): Promise<LimitDecision>;
+  };
+};
+
+/** Stricter classes are checked first. GET /api/health does not touch the Durable Object. */
+export async function enforceRateLimit(request: Request, env: { RATE_GATE: Gate }, pathname: string): Promise<Response | null> {
+  const kinds = kindsFor(pathname, request.method);
+  if (kinds.length === 0) return null;
+  const key = clientAddress(request).slice(0, 200);
   try {
-    const result = await limiterFor(env, kind).limit({ key: `${kind}:${key}` });
-    success = result.success;
+    const decision = await env.RATE_GATE.getByName(key).check(kinds);
+    if (!decision.blocked) return null;
+    const retryAfter = Number.isFinite(decision.retryAfter) ? Math.min(60, Math.max(1, Math.ceil(decision.retryAfter))) : 60;
+    return json({ error: MESSAGES[decision.blocked] }, 429, { "Retry-After": String(retryAfter) });
   } catch (error) {
-    console.error(JSON.stringify({ event: "rate_limit_error", kind, name: error instanceof Error ? error.name : "error" }));
+    console.error(JSON.stringify({ event: "rate_limit_error", name: error instanceof Error ? error.name : "error" }));
     return json({ error: "Limite de uso indisponível." }, 503);
   }
-  if (success) return null;
-  return json({ error: MESSAGES[kind] }, 429, { "Retry-After": "60" });
-}
-
-/** Fail closed. Stricter login, ticket, and admin limits are checked before the general panel limit. */
-export async function enforceRateLimit(request: Request, env: Env, pathname: string): Promise<Response | null> {
-  const key = clientAddress(request);
-  for (const kind of kindsFor(pathname, request.method)) {
-    const blocked = await hit(env, kind, key);
-    if (blocked) return blocked;
-  }
-  return null;
 }

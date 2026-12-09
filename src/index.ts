@@ -3,7 +3,10 @@ import { uptimeSeconds } from "./clock";
 import { withSecurity } from "./http";
 import { assertHttp, handlePanel } from "./panel";
 import { enforceRateLimit } from "./rate-limit";
+import { RateGate } from "./rate-gate";
 import { handleTi, tiHttpError } from "./ti";
+
+export { RateGate };
 
 function isTi(pathname: string): boolean {
   return pathname === "/ti" || pathname.startsWith("/ti/") || pathname === "/ti.html" || pathname === "/ti.js" || pathname === "/ti.css";

@@ -48,13 +48,7 @@ npx wrangler whoami
 npx wrangler d1 create oficina-atlas
 ```
 
-A resposta traz um `database_id` (UUID). Abra `wrangler.jsonc` e troque o placeholder:
-
-```jsonc
-"database_id": "00000000-0000-0000-0000-000000000000"
-```
-
-pelo UUID que o comando mostrou. O `database_name` continua `oficina-atlas`. Não invente outro nome sem ajustar os comandos abaixo.
+O `wrangler.jsonc` deste repositório já aponta para o banco de produção `oficina-atlas`, id `d71dbf53-b21b-40e7-9b98-167cbe01e55d`. Esse id não é segredo. Se você criar outro banco, troque `database_id` pelo UUID que o comando mostrou e mantenha `database_name` igual a `oficina-atlas`, ou ajuste os comandos abaixo.
 
 ## 4. Schema e dados fictícios
 
@@ -70,7 +64,7 @@ Confirme com `y` quando o Wrangler pedir.
 
 As senhas das cinco contas de demonstração são sorteadas na hora, viram hash PBKDF2 e a senha em claro é descartada. Ninguém as conhece. No console, use "Redefinir senha" para gerar uma temporária (ela aparece uma vez na tela e não fica no Git).
 
-Para experimentar só nesta máquina, repita com `--local` no lugar de `--remote`. O `database_id` placeholder serve para o modo local; o remoto exige o UUID real.
+Para experimentar só nesta máquina, repita com `--local` no lugar de `--remote`. O modo local não usa o banco remoto.
 
 ## 5. Segredo do PIN
 
@@ -164,22 +158,41 @@ npm run dev
 
 `npm test` sobe o Worker no Miniflare (o mesmo runtime do `wrangler dev`) e não usa a sua conta.
 
-## 10. Limites do plano free
+## 10. Limite de taxa (Durable Object)
+
+O binding "Workers Rate Limiting" foi retirado. Em produção ele respondia sucesso mesmo depois da cota (dezenas de POST em `/ti/api/login` continuavam 401, nunca 429). O contador agora é a classe `RateGate`, SQLite, declarada em `wrangler.jsonc`:
+
+```jsonc
+"durable_objects": {
+  "bindings": [{ "name": "RATE_GATE", "class_name": "RateGate" }]
+},
+"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateGate"] }]
+```
+
+O plano free só cria Durable Objects com backend SQLite. Há um objeto por IP. A janela é de 60 segundos: 120 pedidos gerais, 5 logins, 10 chamados, 20 operações de admin. Acima disso, **429** e `Retry-After`. Se o objeto falhar, **503** (não deixa passar).
+
+`GET /api/health` não chama o objeto. O painel consulta essa rota a cada 15 segundos. Contar cada poll gastaria um pedido do Durable Object e uma escrita SQL por tela, o dia inteiro.
+
+`preview_urls` está `false` para não publicar URL de preview.
+
+Na próxima publicação (`npx wrangler deploy`, feita por você), o Wrangler aplica a migração `v1` e cria o namespace do `RateGate`. Não apague nem reescreva a tag `v1` depois que ela tiver sido aplicada. Este guia não executa o deploy.
+
+## 11. Limites do plano free
 
 | Recurso | Limite | Risco nesta demonstração |
 | --- | --- | --- |
-| Pedidos ao Worker | 100.000 / dia | `/api/health` a cada 2,5 s ≈ 35.000/dia por navegador aberto sem parar. Três telas o dia inteiro estouram a cota. CSS/JS estáticos não contam. |
+| Pedidos ao Worker | 100.000 / dia | `/api/health` a cada 15 s ≈ 5.800/dia por navegador aberto sem parar. CSS/JS estáticos não contam. |
 | CPU | 10 ms por invocação | PBKDF2 com 20.000 iterações cabe; 240.000 (o Python) não caberia. |
-| Subrequests | 50 externas / invocação | Só a busca das chaves do Access, e ela fica em cache no isolate. |
+| Subrequests | 50 externas / invocação | Chaves do Access (com cache) e uma chamada ao Durable Object nas rotas limitadas. |
 | D1 leituras | 5 milhões de linhas / dia | O bootstrap lê poucas centenas de linhas. |
 | D1 escritas | 100.000 linhas / dia | Movimentos, chamados e sessões. O seed conta como escrita no dia em que você roda. |
-| D1 armazenamento | 5 GB na conta, 10 bancos | O seed é minúsculo. |
-| Rate limit binding | janela de 10 ou 60 s, aproximado, por data center | Por isso o login é 5/minuto, não 5 a cada 5 minutos. Um ataque espalhado em vários países pode passar um pouco de cada limite. |
+| D1 armazenamento | 5 GB na conta, 10 bancos | O seed é minúsculo. O id de produção já está no `wrangler.jsonc`. |
+| Durable Objects | 100.000 pedidos/dia; SQL como o D1 | Um objeto por IP. A saúde não entra. A janela velha é apagada no máximo uma vez por minuto por IP. |
 | Assets | 20.000 arquivos, 25 MiB cada | O `web/` está muito abaixo. |
 
 A cota diária do D1 no plano free passou a ser aplicada em 1º de setembro de 2026. Se estourar, as consultas falham até 00:00 UTC. Os dados não são apagados.
 
-## 11. O que não veio do Python
+## 12. O que não veio do Python
 
 - Certificado autoassinado e a porta 8766. O HTTPS é o da Cloudflare. A câmera do celular funciona na URL HTTPS, sem instalar `phone-trust.crt`.
 - A biblioteca `openpyxl`. A exportação continua sendo `.xlsx`, montada no Worker.

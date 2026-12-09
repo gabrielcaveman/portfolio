@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { enforceRateLimit } from "../src/rate-limit";
 import { signAccess } from "./access-fixture";
 import { call, login, tiHeaders } from "./helpers";
 import { TEST_PIN } from "./pin";
@@ -21,7 +22,8 @@ describe("limites de taxa", () => {
     expect(codes.every((code) => code === 401)).toBe(true);
     const blocked = await call("/ti/api/login", init, "203.0.113.60");
     expect(blocked.status).toBe(429);
-    expect(blocked.headers.get("Retry-After")).toBe("60");
+    expect(Number(blocked.headers.get("Retry-After"))).toBeGreaterThanOrEqual(1);
+    expect(Number(blocked.headers.get("Retry-After"))).toBeLessThanOrEqual(60);
     expect(await blocked.json()).toEqual({ error: "Muitas tentativas. Aguarde um minuto." });
     const otherIp = await call("/ti/api/login", { ...init, body: JSON.stringify({ pin: TEST_PIN }) }, "203.0.113.61");
     expect(otherIp.status).toBe(200);
@@ -57,14 +59,35 @@ describe("limites de taxa", () => {
     expect(await blocked.json()).toEqual({ error: "Muitas operações administrativas. Aguarde um minuto." });
   });
 
-  it("limita qualquer rota do painel, inclusive a saúde", async () => {
-    const codes = await statuses("/api/health", 120, {}, "203.0.113.64");
-    expect(codes.every((code) => code === 200)).toBe(true);
-    const blocked = await call("/api/health", {}, "203.0.113.64");
+  it("limita o painel em 120 pedidos por minuto e não conta a saúde no Durable Object", async () => {
+    const codes = await statuses("/api/no-such-route", 120, {}, "203.0.113.64");
+    expect(codes.every((code) => code === 404)).toBe(true);
+    const blocked = await call("/api/no-such-route", {}, "203.0.113.64");
     expect(blocked.status).toBe(429);
-    expect(blocked.headers.get("Retry-After")).toBe("60");
+    expect(Number(blocked.headers.get("Retry-After"))).toBeGreaterThanOrEqual(1);
     expect(await blocked.json()).toEqual({ error: "Muitas solicitações. Aguarde um minuto." });
-    const fresh = await call("/api/health", {}, "203.0.113.65");
-    expect(fresh.status).toBe(200);
+    const fresh = await call("/api/no-such-route", {}, "203.0.113.65");
+    expect(fresh.status).toBe(404);
+
+    const health: number[] = [];
+    for (let i = 0; i < 140; i++) health.push((await call("/api/health", {}, "203.0.113.64")).status);
+    expect(health.every((code) => code === 200)).toBe(true);
+  });
+
+  it("fecha com 503 se o contador não responder", async () => {
+    const request = new Request("https://oficina.test/api/bootstrap", { headers: { "CF-Connecting-IP": "203.0.113.66" } });
+    const response = await enforceRateLimit(request, {
+      RATE_GATE: {
+        getByName() {
+          return {
+            check() {
+              return Promise.reject(new Error("durable object unavailable"));
+            },
+          };
+        },
+      },
+    }, "/api/bootstrap");
+    expect(response?.status).toBe(503);
+    expect(await response?.json()).toEqual({ error: "Limite de uso indisponível." });
   });
 });

@@ -5,7 +5,8 @@
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
-  // The dashboard polls /api/health every 2.5s, so keep a sample instead of every request.
+  "preview_urls": false,
+  // The dashboard polls /api/health every 15s. Sample logs instead of storing every poll.
   "observability": {
     "enabled": true,
     "logs": { "enabled": true, "head_sampling_rate": 0.05 },
@@ -27,7 +28,7 @@
       "/ti.css"
     ]
   },
-  // Placeholders. Replace ACCESS_* and database_id before deploy. See DEPLOY.md.
+  // ACCESS_* still need the real team domain and AUD. database_id is the live D1 database.
   "vars": {
     "ACCESS_TEAM_DOMAIN": "https://example.cloudflareaccess.com",
     "ACCESS_AUD": "replace-with-access-application-aud",
@@ -40,32 +41,12 @@
     {
       "binding": "DB",
       "database_name": "oficina-atlas",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d71dbf53-b21b-40e7-9b98-167cbe01e55d",
       "migrations_dir": "migrations"
     }
   ],
-  // Workers Rate Limiting binding: free-plan, no extra product, period is 10 or 60 seconds.
-  // namespace_id values are account-wide. Change them if another Worker already uses the same id.
-  "ratelimits": [
-    {
-      "name": "RATE_LIMIT_GENERAL",
-      "namespace_id": "876501",
-      "simple": { "limit": 120, "period": 60 }
-    },
-    {
-      "name": "RATE_LIMIT_LOGIN",
-      "namespace_id": "876502",
-      "simple": { "limit": 5, "period": 60 }
-    },
-    {
-      "name": "RATE_LIMIT_ADMIN",
-      "namespace_id": "876503",
-      "simple": { "limit": 20, "period": 60 }
-    },
-    {
-      "name": "RATE_LIMIT_TICKETS",
-      "namespace_id": "876504",
-      "simple": { "limit": 10, "period": 60 }
-    }
-  ]
+  "durable_objects": {
+    "bindings": [{ "name": "RATE_GATE", "class_name": "RateGate" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateGate"] }]
 }
