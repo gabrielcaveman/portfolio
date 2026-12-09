@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#163b31"><title>Oficina Atlas · Painel operacional</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">A</div><div><strong>oficina atlas</strong><span>OPERAÇÃO LOCAL</span></div></div>
+      <div class="sim-note"><span class="sim-dot"></span> Ambiente demonstrativo <small>Todos os dados são fictícios</small></div>
+      <nav class="nav" aria-label="Navegação principal">
+        <div class="nav-label">VISÃO GERAL</div>
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span> Painel</button>
+        <button class="nav-item" data-page="orders"><span class="nav-icon">▤</span> Encomendas <span class="nav-count" id="open-count">—</span></button>
+        <div class="nav-label nav-label-gap">CHÃO DE FÁBRICA</div>
+        <button class="nav-item" data-page="location"><span class="nav-icon">⌖</span> Localização <span class="nav-tag">QR</span></button>
+        <button class="nav-item" data-page="map"><span class="nav-icon">◇</span> Mapa 3D <span class="nav-tag">GALPÃO</span></button>
+        <button class="nav-item" data-page="team"><span class="nav-icon">♙</span> Equipe e custos</button>
+<div class="nav-label nav-label-gap">SUPORTE INTERNO</div><button class="nav-item" data-page="support"><span class="nav-icon">⌁</span> TI e chamados <span class="nav-tag">LOCAL</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="local-card"><span class="local-shield">⌂</span><div><strong>Dados neste computador</strong><span>Sem nuvem · SQLite local</span></div></div><div class="sidebar-foot">OFICINA ATLAS <span>·</span> SIMULAÇÃO 2026</div></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><button class="menu-btn" id="menu-btn" aria-label="Abrir menu">☰</button><div class="crumb"><span>Operação</span><b>/</b><strong id="page-title">Painel</strong></div><div class="top-actions"><div class="uptime-pill" id="health-pill"><i></i><span id="health-text">Verificando</span><small id="uptime-text">—</small></div><button class="btn-export" id="export-btn"><span>↓</span> Exportar Excel</button><button class="avatar" title="Perfil fictício">OA</button></div></header>
+
+      <section class="page active" id="page-overview">
+        <div class="page-heading"><div><div class="eyebrow"><span></span> SEGUNDA-FEIRA, 30 DE NOVEMBRO DE 2026</div><h1>Visão da operação</h1><p>Acompanhe produção, custos e entregas em um só lugar.</p></div><div class="period-select"><span>PERÍODO</span><strong>Últimos 12 meses <b>⌄</b></strong></div></div>
+        <div class="notice-bar"><span class="notice-icon">i</span><div><strong>Dados simulados para demonstração</strong><span>Valores e clientes são fictícios. Referências de preço são estimativas públicas nacionais.</span></div><button id="notice-close" aria-label="Fechar aviso">×</button></div>
+        <div class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-top"><span>RECEITA ESTIMADA <em>ⓘ</em></span><span class="kpi-icon mint">↗</span></div><strong id="kpi-sales">—</strong><div class="kpi-foot"><span class="trend up">↑ 8,4%</span><span>vs. mês anterior</span></div><div class="sparkline" id="spark-sales"></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span>CUSTO DA OPERAÇÃO <em>ⓘ</em></span><span class="kpi-icon sand">◒</span></div><strong id="kpi-cost">—</strong><div class="kpi-foot"><span class="trend neutral">● Dentro da faixa</span><span>do orçamento simulado</span></div><div class="sparkline" id="spark-cost"></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span>MARGEM ESTIMADA <em>ⓘ</em></span><span class="kpi-icon blue">%</span></div><strong id="kpi-margin">—</strong><div class="kpi-foot"><span class="trend up">↑ 2,1 p.p.</span><span>meta: 32%</span></div><div class="sparkline" id="spark-margin"></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span>ENCOMENDAS ATIVAS <em>ⓘ</em></span><span class="kpi-icon lilac">▤</span></div><strong id="kpi-orders">—</strong><div class="kpi-foot"><span class="trend warn" id="stale-orders-label">—</span><span>sem movimentação &gt; 24h</span></div><div class="sparkline" id="spark-orders"></div></article>
+        </div>
+        <div class="content-grid charts-row">
+          <article class="panel chart-panel"><div class="panel-head"><div><h2>Resultado mensal</h2><p>Receita estimada e custo total da operação</p></div><div class="legend"><span><i class="legend-sales"></i> Receita</span><span><i class="legend-cost"></i> Custo</span></div></div><div class="chart-wrap"><canvas id="finance-chart" aria-label="Gráfico mensal de receita e custo"></canvas></div><div class="chart-foot"><span>12 meses completos · simulação</span><span id="finance-period">—</span></div></article>
+          <article class="panel production-panel"><div class="panel-head"><div><h2>Fluxo de produção</h2><p>Projetos que atravessam cada etapa</p></div><span class="period-chip">NOV 2026</span></div><div class="stage-list" id="stage-list"></div><div class="production-foot"><div><span class="dot-green"></span> Em andamento</div><strong id="projects-completed">—</strong><span>concluídos no mês</span></div></article>
+        </div>
+        <div class="content-grid lower-row">
+          <article class="panel benchmark-panel"><div class="panel-head"><div><h2>Preço vs. referência de mercado</h2><p>Cozinha linear de 4 m · padrão intermediário</p></div><span class="source-chip">BRASIL · 2026</span></div><div class="benchmark-summary"><div><span>ESTIMATIVA DO MODELO</span><strong id="benchmark-estimate">—</strong></div><div><span>FAIXA DE REFERÊNCIA</span><strong>R$ 10 mil — R$ 16 mil</strong></div></div><div class="range"><div class="range-track"><div class="range-fill"></div><span class="range-marker" id="range-marker"></span></div><div class="range-labels"><span>R$ 10 mil</span><span>R$ 12,5 mil · ref.</span><span>R$ 16 mil</span></div></div><div class="benchmark-disclaimer">Faixa pública estimativa, instalada. Não inclui pedra, eletrodomésticos ou obra. <a href="https://vanthos.com.br/quanto-custa-moveis-planejados" target="_blank" rel="noreferrer">Ver referência ↗</a></div></article>
+          <article class="panel uptime-panel"><div class="panel-head"><div><h2>Serviço local</h2><p>Saúde técnica do painel</p></div><span class="status-live" id="service-state"><i></i> checando</span></div><div class="uptime-big"><span id="service-uptime">—</span><small>tempo ativo desde a inicialização</small></div><div class="health-line"><span>API local</span><strong id="api-status">Verificando…</strong></div><div class="health-line"><span>Banco de dados</span><strong>SQLite neste computador</strong></div><div class="health-foot">O aviso DOWN aparece nesta página enquanto ela estiver aberta.</div></article>
+        </div>
+        <div class="panel recent-panel"><div class="panel-head"><div><h2>Pedidos que precisam de atenção</h2><p>Tempo desde a última movimentação no galpão</p></div><button class="text-btn" data-goto="orders">Ver todas <span>→</span></button></div><div class="table-scroll"><table><thead><tr><th>ENCOMENDA</th><th>CLIENTE (SIMULADO)</th><th>ETAPA</th><th>LOCALIZAÇÃO ATUAL</th><th>PARADO HÁ</th><th>ENTREGA</th></tr></thead><tbody id="recent-orders"></tbody></table></div></div>
+        <footer class="page-footer"><span>OFICINA ATLAS <b>·</b> PAINEL DE DEMONSTRAÇÃO</span><span>Preços de referência consultados em nov/2026</span></footer>
+      </section>
+
+      <section class="page" id="page-orders">
+        <div class="page-heading"><div><div class="eyebrow"><span></span> ACOMPANHAMENTO</div><h1>Encomendas</h1><p>Etapa, prazo e tempo parado dos projetos em produção.</p></div><button class="btn-primary" id="orders-refresh">↻ Atualizar lista</button></div>
+        <div class="orders-summary" id="orders-summary"></div>
+        <div class="panel order-panel"><div class="panel-head"><div><h2>Pedidos ativos</h2><p>Atualizados a partir do registro local</p></div><input class="search-input" id="order-search" placeholder="⌕  Buscar pedido ou etapa" aria-label="Buscar pedidos"></div><div class="table-scroll"><table><thead><tr><th>ENCOMENDA</th><th>CLIENTE</th><th>PRODUTO</th><th>ETAPA</th><th>VALOR ESTIMADO</th><th>LOCALIZAÇÃO</th><th>PARADO HÁ</th><th>ENTREGA</th></tr></thead><tbody id="orders-table"></tbody></table></div></div>
+      </section>
+
+<section class="page" id="page-order-detail"><div class="page-heading"><div><div class="eyebrow"><span></span> FICHA DO PEDIDO</div><h1 id="detail-title">Especificação do pedido</h1><p>Dados demonstrativos do pedido, da produção e do custo estimado.</p></div><button class="btn-primary" id="detail-back">← Voltar às encomendas</button></div><div id="order-detail-content"><div class="map-empty">Carregando pedido…</div></div></section>
+      <section class="page" id="page-location">
+        <div class="page-heading"><div><div class="eyebrow"><span></span> ESTOQUE E GALPÃO</div><h1>Localização de encomendas</h1><p>Escaneie o pedido e a posição para registrar onde cada peça está.</p></div><div class="locality-chip"><span>⌂</span> Rede local · HTTPS</div></div>
+        <div class="location-layout">
+          <div class="location-main">
+            <article class="panel scanner-panel"><div class="scanner-head"><div class="scanner-symbol">⌖</div><div><h2>Leitor de QR</h2><p>Aponte para a etiqueta da encomenda ou posição.</p></div><span class="camera-ready"><i></i> Câmera do celular</span></div><div class="scanner-frame" id="scanner-frame"><video id="camera-video" playsinline muted></video><div class="scan-target"><span></span></div><div class="scanner-empty" id="scanner-empty"><div class="camera-icon">▣</div><strong>Pronto para escanear</strong><span>Permita o acesso à câmera ao iniciar.</span></div><div class="scan-instruction" id="scan-instruction">Escaneie o QR da encomenda</div></div><div class="scanner-actions"><button class="btn-primary" id="camera-start">▣ &nbsp; Iniciar câmera</button><button class="btn-quiet hidden" id="camera-stop">Parar câmera</button><span class="scanner-or">ou informe o código</span><div class="manual-code"><input id="manual-input" placeholder="PED-26-0001 ou LOC-CORTE-01"><button id="manual-submit" aria-label="Usar código">↵</button></div></div><div class="scan-steps"><div class="scan-step active" id="step-order"><span>1</span><div><strong>Encomenda</strong><small id="step-order-text">Aguardando leitura</small></div></div><div class="step-connector"></div><div class="scan-step" id="step-location"><span>2</span><div><strong>Nova posição</strong><small id="step-location-text">Aguardando encomenda</small></div></div></div></article>
+            <article class="panel current-order hidden" id="current-order"><div class="panel-head"><div><h2>Encomenda selecionada</h2><p>Confira antes de registrar a movimentação</p></div><button class="text-btn" id="cancel-move">Cancelar</button></div><div id="current-order-content"></div></article>
+            <article class="panel positions-panel"><div class="panel-head"><div><h2>Mapa de posições</h2><p>Zonas cadastradas no galpão de demonstração</p></div><span class="source-chip">9 POSIÇÕES</span></div><div class="position-grid" id="position-grid"></div></article>
+          </div>
+          <aside class="location-side"><article class="panel qr-panel"><div class="panel-head"><div><h2>Etiquetas QR</h2><p>Imprima para pedidos e prateleiras</p></div><button class="btn-quiet print-shelf-btn" id="print-shelf-labels">▧ &nbsp; Imprimir prateleiras</button></div><div class="qr-tabs"><button class="active" data-qr-tab="orders">Encomendas</button><button data-qr-tab="locations">Prateleiras</button></div><div class="qr-list" id="qr-list"></div><div class="qr-note"><span>i</span> Os QR das prateleiras identificam cada posição e podem ser impressos em folha A4. A movimentação registra o pedido e o endereço lidos.</div></article><article class="panel movement-panel"><div class="panel-head"><div><h2>Movimentações recentes</h2><p>Registro local de alterações</p></div></div><div id="movement-list" class="movement-list"></div></article></aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-map">
+        <div class="page-heading"><div><div class="eyebrow"><span></span> ESTOQUE E GALPÃO</div><h1>Mapa 3D do estoque</h1><p>Veja os corredores, prateleiras e produtos pela posição atual de cada encomenda.</p></div><button class="btn-primary" data-goto="location">⌖ &nbsp; Abrir leitor QR</button></div>
+        <div class="map-summary" id="map-summary"></div>
+        <div class="warehouse-layout">
+          <article class="panel warehouse-panel"><div class="panel-head"><div><h2>Planta isométrica do galpão</h2><p>Selecione uma prateleira para ver os produtos armazenados</p></div><span class="source-chip">MAPA DEMONSTRATIVO</span></div><div class="map-legend"><span><i class="legend-project"></i> Projetos</span><span><i class="legend-bench"></i> Bancada</span><span><i class="legend-cut"></i> Corte</span><span><i class="legend-assembly"></i> Montagem</span><span><i class="legend-finish"></i> Acabamento</span><span><i class="legend-shipping"></i> Expedição</span></div><div class="map-tools" id="map-tools"><button class="active" data-view-mode="orbit">◉ Orbit</button><button data-view-mode="pan">✥ Pan</button><button data-view-mode="zoom">⌕ Zoom</button><button data-view-mode="wire">◇ Wireframe</button><button data-view-mode="lights">☼ Lights</button><button data-view-mode="iso">Ortho-ISO</button></div><div class="map-scroll"><canvas id="warehouse-canvas" aria-label="Galpão isométrico interativo com corredores, setores e prateleiras clicáveis"></canvas><div class="map-north-badge">◈ <span>N</span></div><div class="map-hint">Arraste para orbitar · Shift ou Pan para mover · roda para zoom</div></div><div class="map-foot"><span>Posições ocupadas refletem a última movimentação registrada.</span><span>Use Localização para atualizar os endereços pelo QR.</span></div></article>
+          <aside class="panel map-detail-panel"><div class="panel-head"><div><h2 id="map-detail-title">Produtos por posição</h2><p id="map-detail-subtitle">Selecione uma prateleira no mapa</p></div></div><div id="map-detail-list" class="map-detail-list"></div><div class="map-detail-hint">A localização acompanha as leituras de QR salvas no painel.</div></aside>
+        </div>
+      </section>
+
+<section class="page" id="page-support">
+<div class="page-heading"><div><div class="eyebrow"><span></span> SUPORTE INTERNO</div><h1>TI e chamados</h1><p>Produção e Administrativo podem registrar solicitações de manutenção e TI.</p></div><a class="btn-primary support-admin-link" href="http://localhost:8767/" target="_blank" rel="noopener">Abrir controle de TI ↗</a></div>
+<div class="support-layout"><article class="panel support-form-panel"><div class="panel-head"><div><h2>Abrir chamado</h2><p>Descreva o problema e informe onde ocorre.</p></div></div>
+<form id="ticket-form" class="ticket-form">
+<label>Setor solicitante<select id="ticket-department" required><option>Produção</option><option>Administrativo</option></select></label>
+<label>Tipo de chamado<select id="ticket-category" required><option>Manutenção</option><option>Tecnologia da Informação</option></select></label>
+<label>Solicitante<input id="ticket-requester" maxlength="80" required placeholder="Nome ou identificação interna"></label>
+<label>Local/equipamento<input id="ticket-location" maxlength="100" placeholder="Ex.: Seccionadora 2 · galpão"></label>
+<label class="ticket-wide">Assunto<input id="ticket-title" maxlength="120" required placeholder="Resumo do problema"></label>
+<label>Prioridade<select id="ticket-priority"><option>Normal</option><option>Alta</option><option>Crítica</option></select></label>
+<label class="ticket-wide">Descrição<textarea id="ticket-description" maxlength="2000" rows="4" required placeholder="O que aconteceu? Quando começou? Há impacto na operação?"></textarea></label>
+<div class="ticket-wide ticket-submit-row"><small>Não inclua senhas ou dados pessoais sensíveis no chamado.</small><button class="btn-primary" type="submit">Enviar chamado</button></div></form></article>
+<article class="panel support-list-panel"><div class="panel-head"><div><h2>Fila de chamados</h2><p id="ticket-list-caption">Registros locais</p></div><button class="btn-quiet" id="tickets-refresh">↻ Atualizar</button></div><div id="ticket-list" class="ticket-list"><div class="map-empty">Carregando chamados…</div></div></article></div></section>
+      <section class="page" id="page-team">
+        <div class="page-heading"><div><div class="eyebrow"><span></span> RECURSOS E CUSTOS</div><h1>Equipe e custos</h1><p>Folha simulada de 50 pessoas e composição mensal da operação.</p></div><button class="btn-primary" id="team-export">↓ &nbsp; Baixar planilha detalhada</button></div>
+        <div class="team-kpis" id="team-kpis"></div>
+        <div class="team-grid"><article class="panel departments-panel"><div class="panel-head"><div><h2>Equipe por setor</h2><p>Distribuição de colaboradores</p></div><span class="source-chip">50 PESSOAS</span></div><div id="department-list" class="department-list"></div></article><article class="panel cost-breakdown"><div class="panel-head"><div><h2>Custo total mensal</h2><p>Composição simulada · novembro/2026</p></div></div><div id="cost-rows"></div><div class="total-line"><span>Custo da operação</span><strong id="team-total">—</strong></div><div class="cost-caption">Encargos e benefícios são premissas ilustrativas, não cálculo de folha oficial.</div></article></div>
+        <article class="panel team-table-panel"><div class="panel-head"><div><h2>Quadro de funcionários</h2><p>Identificadores e valores fictícios para simulação</p></div><input class="search-input" id="team-search" placeholder="⌕  Buscar setor ou função"></div><div class="table-scroll"><table><thead><tr><th>ID</th><th>SETOR</th><th>FUNÇÃO</th><th>SALÁRIO BASE</th><th>BENEFÍCIOS</th><th>ENCARGOS EST.</th><th>CUSTO TOTAL</th></tr></thead><tbody id="team-table"></tbody></table></div></article>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/warehouse3d.js" defer></script><script src="/app.js" defer></script>
+</body>
+</html>

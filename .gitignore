@@ -1,0 +1,35 @@
+# Local operational data (never commit)
+/local/
+/exports/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.xlsx
+*.xlsm
+*.csv
+*.xls
+*.jsonl
+*.json
+*.log
+*.sql
+*.bak
+*.backup
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+
+
+# Operational work orders must never enter Git history.
+/ordens de serviço/
