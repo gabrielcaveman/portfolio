@@ -1,0 +1,6 @@
+# Copie para .dev.vars (esse arquivo é ignorado pelo Git). Não coloque o PIN aqui.
+# Gere o hash com: npm run hash-pin
+# No PowerShell, veja DEPLOY.md. Cole somente a linha salt:hash.
+TI_PIN_HASH=
+# Só tem efeito em 127.0.0.1/localhost quando não há cf-ray. Nunca use 1 no deploy.
+ACCESS_LOCAL_BYPASS=1

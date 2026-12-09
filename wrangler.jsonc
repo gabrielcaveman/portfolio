@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "oficina-atlas",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "preview_urls": false,
+  // The dashboard polls /api/health every 15s. Sample logs instead of storing every poll.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 0.05 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  },
+  "assets": {
+    "directory": "./web",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/",
+      "/index.html",
+      "/api/*",
+      "/lp/*",
+      "/ti",
+      "/ti/*",
+      "/ti.html",
+      "/ti.js",
+      "/ti.css"
+    ]
+  },
+  // ACCESS_* still need the real team domain and AUD. database_id is the live D1 database.
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "https://example.cloudflareaccess.com",
+    "ACCESS_AUD": "replace-with-access-application-aud",
+    "ACCESS_LOCAL_BYPASS": ""
+  },
+  "secrets": {
+    "required": ["TI_PIN_HASH"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "oficina-atlas",
+      "database_id": "d71dbf53-b21b-40e7-9b98-167cbe01e55d",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "RATE_GATE", "class_name": "RateGate" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateGate"] }]
+}

@@ -1,6 +1,12 @@
 # Local operational data (never commit)
 /local/
 /exports/
+node_modules/
+.wrangler/
+.dev.vars
+!.dev.vars.example
+coverage/
+*.tsbuildinfo
 *.sqlite
 *.sqlite3
 *.db
@@ -14,6 +20,11 @@
 *.json
 *.log
 *.sql
+# Worker project source (not operational dumps). The privacy hook allowlists the same paths.
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/migrations/*.sql
 *.bak
 *.backup
 *.sqlite-*
