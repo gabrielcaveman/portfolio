@@ -169,7 +169,7 @@ O binding "Workers Rate Limiting" foi retirado. Em produção ele respondia suce
 "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateGate"] }]
 ```
 
-O plano free só cria Durable Objects com backend SQLite. Há um objeto por IP. A janela é de 60 segundos: 120 pedidos gerais, 5 logins, 10 chamados, 20 operações de admin. Acima disso, **429** e `Retry-After`. Se o objeto falhar, **503** (não deixa passar).
+O plano free só cria Durable Objects com backend SQLite. Há um objeto por endereço IPv4. Clientes IPv6 entram pela rede /64, então um endereço temporário novo no mesmo prefixo não foge do limite. A janela é de 60 segundos: 120 pedidos gerais, 5 logins, 10 chamados, 20 operações de admin. Acima disso, **429** e `Retry-After`. Se o objeto falhar, **503** (não deixa passar).
 
 `GET /api/health` não chama o objeto. O painel consulta essa rota a cada 15 segundos. Contar cada poll gastaria um pedido do Durable Object e uma escrita SQL por tela, o dia inteiro.
 
@@ -187,7 +187,7 @@ Na próxima publicação (`npx wrangler deploy`, feita por você), o Wrangler ap
 | D1 leituras | 5 milhões de linhas / dia | O bootstrap lê poucas centenas de linhas. |
 | D1 escritas | 100.000 linhas / dia | Movimentos, chamados e sessões. O seed conta como escrita no dia em que você roda. |
 | D1 armazenamento | 5 GB na conta, 10 bancos | O seed é minúsculo. O id de produção já está no `wrangler.jsonc`. |
-| Durable Objects | 100.000 pedidos/dia; SQL como o D1 | Um objeto por IP. A saúde não entra. A janela velha é apagada no máximo uma vez por minuto por IP. |
+| Durable Objects | 100.000 pedidos/dia; SQL como o D1 | Um objeto por IPv4 ou /64 de IPv6. A saúde não entra. A janela velha é apagada no máximo uma vez por minuto por chave. |
 | Assets | 20.000 arquivos, 25 MiB cada | O `web/` está muito abaixo. |
 
 A cota diária do D1 no plano free passou a ser aplicada em 1º de setembro de 2026. Se estourar, as consultas falham até 00:00 UTC. Os dados não são apagados.

@@ -17,7 +17,7 @@ export type LimitDecision = {
 };
 
 /**
- * One object per client IP. Requests to the same IP are serialized by the
+ * One object per IPv4 address or IPv6 /64. Requests for the same key are serialized by the
  * Durable Object, so the SQLite counters cannot skip the way the Rate Limiting
  * binding did in production.
  */

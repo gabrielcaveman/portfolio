@@ -1,3 +1,4 @@
+import { rateLimitKey } from "./client-key";
 import { clientAddress, json } from "./http";
 import { type LimitDecision, type LimitKind } from "./rate-gate";
 
@@ -28,7 +29,7 @@ type Gate = {
 export async function enforceRateLimit(request: Request, env: { RATE_GATE: Gate }, pathname: string): Promise<Response | null> {
   const kinds = kindsFor(pathname, request.method);
   if (kinds.length === 0) return null;
-  const key = clientAddress(request).slice(0, 200);
+  const key = rateLimitKey(clientAddress(request));
   try {
     const decision = await env.RATE_GATE.getByName(key).check(kinds);
     if (!decision.blocked) return null;

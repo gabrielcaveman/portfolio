@@ -36,7 +36,7 @@ npm test
 - Serve `web/` como static assets e reimplementa as rotas de `server.py` e `ti_admin.py`.
 - O console de TI está em `/ti` e em `/ti/api/*`. Além do PIN da aplicação, cada pedido precisa de um JWT válido no header `Cf-Access-Jwt-Assertion`, conferido com as chaves públicas do time (`ACCESS_TEAM_DOMAIN` + `ACCESS_AUD`).
 - O PIN não está no código. `TI_PIN_HASH` é um segredo do Worker (`salt:hash` de PBKDF2-SHA256, 20.000 iterações). A comparação usa `crypto.subtle.timingSafeEqual`. Senhas de contas demonstrativas também são hashes; a senha temporária só aparece uma vez na resposta de quem já está autenticado.
-- Há limite de taxa no painel, na API e no console: 120/min no geral, 5/min no PIN, 10/min ao abrir chamado, 20/min nas rotas administrativas. O contador é um Durable Object com SQLite, um objeto por IP. Estourou a cota, a resposta é **429** com `Retry-After`. Se o objeto não responder, a resposta é **503**. `GET /api/health` não entra nesse contador.
+- Há limite de taxa no painel, na API e no console: 120/min no geral, 5/min no PIN, 10/min ao abrir chamado, 20/min nas rotas administrativas. O contador é um Durable Object com SQLite, um objeto por IPv4 ou por prefixo /64 de IPv6 (o identificador de interface que muda não abre outra cota). Estourou a cota, a resposta é **429** com `Retry-After`. Se o objeto não responder, a resposta é **503**. `GET /api/health` não entra nesse contador.
 
 ## Comportamento que mudou
 
